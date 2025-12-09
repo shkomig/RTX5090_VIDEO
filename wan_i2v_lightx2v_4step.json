@@ -1,0 +1,251 @@
+{
+  "last_node_id": 14,
+  "last_link_id": 17,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [50, 50],
+      "size": [450, 82],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "outputs": [{"name": "MODEL", "type": "MODEL", "links": [1], "slot_index": 0}],
+      "properties": {"Node name for S&R": "UNETLoader"},
+      "widgets_values": ["wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors", "default"],
+      "color": "#223",
+      "bgcolor": "#335",
+      "title": "Base Model (High Noise)"
+    },
+    {
+      "id": 13,
+      "type": "LoraLoaderModelOnly",
+      "pos": [50, 180],
+      "size": [400, 82],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [{"name": "model", "type": "MODEL", "link": 1}],
+      "outputs": [{"name": "MODEL", "type": "MODEL", "links": [15], "slot_index": 0}],
+      "properties": {"Node name for S&R": "LoraLoaderModelOnly"},
+      "widgets_values": ["wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors", 1.0],
+      "color": "#262",
+      "bgcolor": "#373",
+      "title": "LightX2V 4-Steps LoRA"
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [50, 310],
+      "size": [400, 106],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "outputs": [{"name": "CLIP", "type": "CLIP", "links": [2, 3], "slot_index": 0}],
+      "properties": {"Node name for S&R": "CLIPLoader"},
+      "widgets_values": ["umt5_xxl_fp8_e4m3fn_scaled.safetensors", "wan", "default"],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [50, 470],
+      "size": [400, 58],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "outputs": [{"name": "VAE", "type": "VAE", "links": [4, 5], "slot_index": 0}],
+      "properties": {"Node name for S&R": "VAELoader"},
+      "widgets_values": ["wan_2.1_vae.safetensors"],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [50, 580],
+      "size": [400, 460],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [6], "slot_index": 0},
+        {"name": "MASK", "type": "MASK", "links": null}
+      ],
+      "properties": {"Node name for S&R": "LoadImage"},
+      "widgets_values": ["sdxl_lightning_8step_quality_00001_.png", "image"],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [520, 50],
+      "size": [450, 150],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [{"name": "clip", "type": "CLIP", "link": 2}],
+      "outputs": [{"name": "CONDITIONING", "type": "CONDITIONING", "links": [7], "slot_index": 0}],
+      "title": "Positive Prompt",
+      "properties": {"Node name for S&R": "CLIPTextEncode"},
+      "widgets_values": ["smooth natural movement, gentle animation, cinematic quality, photorealistic, detailed, soft lighting, professional video"],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 6,
+      "type": "CLIPTextEncode",
+      "pos": [520, 250],
+      "size": [450, 130],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [{"name": "clip", "type": "CLIP", "link": 3}],
+      "outputs": [{"name": "CONDITIONING", "type": "CONDITIONING", "links": [8], "slot_index": 0}],
+      "title": "Negative Prompt",
+      "properties": {"Node name for S&R": "CLIPTextEncode"},
+      "widgets_values": ["blurry, distorted, low quality, artifacts, noise, static, watermark, text, worst quality"],
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 7,
+      "type": "WanImageToVideo",
+      "pos": [520, 430],
+      "size": [350, 210],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {"name": "positive", "type": "CONDITIONING", "link": 7},
+        {"name": "negative", "type": "CONDITIONING", "link": 8},
+        {"name": "vae", "type": "VAE", "link": 4},
+        {"name": "clip_vision_output", "type": "CLIP_VISION_OUTPUT", "link": null, "shape": 7},
+        {"name": "start_image", "type": "IMAGE", "link": 6, "shape": 7}
+      ],
+      "outputs": [
+        {"name": "positive", "type": "CONDITIONING", "links": [9], "slot_index": 0},
+        {"name": "negative", "type": "CONDITIONING", "links": [10], "slot_index": 1},
+        {"name": "latent", "type": "LATENT", "links": [11], "slot_index": 2}
+      ],
+      "properties": {"Node name for S&R": "WanImageToVideo"},
+      "widgets_values": [832, 480, 33, 1],
+      "color": "#326",
+      "bgcolor": "#537"
+    },
+    {
+      "id": 8,
+      "type": "ModelSamplingSD3",
+      "pos": [920, 50],
+      "size": [315, 58],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [{"name": "model", "type": "MODEL", "link": 15}],
+      "outputs": [{"name": "MODEL", "type": "MODEL", "links": [12], "slot_index": 0}],
+      "properties": {"Node name for S&R": "ModelSamplingSD3"},
+      "widgets_values": [9.0],
+      "title": "Shift (9.0 for 4-step)"
+    },
+    {
+      "id": 9,
+      "type": "KSampler",
+      "pos": [920, 160],
+      "size": [315, 290],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 12},
+        {"name": "positive", "type": "CONDITIONING", "link": 9},
+        {"name": "negative", "type": "CONDITIONING", "link": 10},
+        {"name": "latent_image", "type": "LATENT", "link": 11}
+      ],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": [13], "slot_index": 0}],
+      "properties": {"Node name for S&R": "KSampler"},
+      "widgets_values": [123456789, "randomize", 4, 1.0, "euler", "normal", 1.0],
+      "title": "KSampler (4 Steps Only!)"
+    },
+    {
+      "id": 10,
+      "type": "VAEDecode",
+      "pos": [920, 500],
+      "size": [210, 46],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {"name": "samples", "type": "LATENT", "link": 13},
+        {"name": "vae", "type": "VAE", "link": 5}
+      ],
+      "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [14], "slot_index": 0}],
+      "properties": {"Node name for S&R": "VAEDecode"}
+    },
+    {
+      "id": 11,
+      "type": "VHS_VideoCombine",
+      "pos": [1280, 50],
+      "size": [350, 600],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {"name": "images", "type": "IMAGE", "link": 14},
+        {"name": "audio", "type": "AUDIO", "link": null, "shape": 7},
+        {"name": "meta_batch", "type": "VHS_BatchManager", "link": null, "shape": 7},
+        {"name": "vae", "type": "VAE", "link": null, "shape": 7}
+      ],
+      "outputs": [{"name": "Filenames", "type": "VHS_FILENAMES", "links": null}],
+      "properties": {"Node name for S&R": "VHS_VideoCombine"},
+      "widgets_values": {
+        "frame_rate": 16,
+        "loop_count": 0,
+        "filename_prefix": "Wan22_LightX2V_4Step",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 18,
+        "save_metadata": true,
+        "pingpong": false,
+        "save_output": true
+      }
+    },
+    {
+      "id": 14,
+      "type": "Note",
+      "pos": [50, 1080],
+      "size": [600, 200],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {},
+      "widgets_values": ["=== LightX2V 4-Step I2V Workflow ===\n\nThis uses the LightX2V LoRA for ultra-fast 4-step generation!\n\nKey Settings:\n- Steps: 4 (instead of 20-30!)\n- Shift: 9.0 (high for distillation)\n- CFG: 1.0 (important for distilled models)\n- Denoise: 1.0\n\nExpected speed: ~30-60 seconds for 33 frames!\n\nNote: Quality may differ from full-step generation.\nIf quality is poor, try increasing steps to 6-8."],
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [1, 1, 0, 13, 0, "MODEL"],
+    [2, 2, 0, 5, 0, "CLIP"],
+    [3, 2, 0, 6, 0, "CLIP"],
+    [4, 3, 0, 7, 2, "VAE"],
+    [5, 3, 0, 10, 1, "VAE"],
+    [6, 4, 0, 7, 4, "IMAGE"],
+    [7, 5, 0, 7, 0, "CONDITIONING"],
+    [8, 6, 0, 7, 1, "CONDITIONING"],
+    [9, 7, 0, 9, 1, "CONDITIONING"],
+    [10, 7, 1, 9, 2, "CONDITIONING"],
+    [11, 7, 2, 9, 3, "LATENT"],
+    [12, 8, 0, 9, 0, "MODEL"],
+    [13, 9, 0, 10, 0, "LATENT"],
+    [14, 10, 0, 11, 0, "IMAGE"],
+    [15, 13, 0, 8, 0, "MODEL"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {"scale": 0.7, "offset": [0, 0]}
+  },
+  "version": 0.4
+}
